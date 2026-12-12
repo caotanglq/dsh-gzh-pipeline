@@ -1,0 +1,18 @@
+{
+  "preview": false,
+  "out": "E:\\deepseek\\gzh-caotang\\render-test.html",
+  "skin": "native",
+  "images_base": "E:\\deepseek\\gzh-caotang\\images",
+  "theme": {
+    "font_size": "15px",
+    "line_height": "1.7",
+    "letter_spacing": "0.8px",
+    "text_align": "justify"
+  },
+  "summary": [
+    "工具实测流排版，段落短、留白大",
+    "图片走真机截图，不加厚框",
+    "生成后可直接质检和推送"
+  ],
+  "markdown": "## 先说结论\n\n这个面板不是配置表单，是一条能跑完的链路。**选题、写作、排版、配图、质检、推送**都在里面。\n\n:::note\n下面是渲染器的自测内容，用来验证每种 Markdown 块都能出正确的微信结构。\n:::\n\n### 支持的块\n\n- 小标题、段落、列表\n- 引用与分隔线\n- 表格、代码块、图片卡\n\n> 引用块走 quote_card，左边一条竖线。\n\n| 项目 | 说明 |\n| --- | --- |\n| 字号 | 默认 15px，可调 |\n| 行距 | 默认 1.6，可调 |\n| 对齐 | 默认左对齐 |\n\n```bash\npython scripts/render.py spec.json\n```\n\n![工作台首页](ui-workbench-home.png)\n\n---\n\n:::warn\n这是一段提示文本，走 warn_native。\n:::\n\n最后一段，确认收尾正常。"
+}

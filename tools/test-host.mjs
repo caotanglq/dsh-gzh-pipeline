@@ -1,8 +1,11 @@
 /**
  * 脱离 DSH 的 Host 冒烟测试：用假 ctx 接管 connection.fetch.register，
- * 拿到真实 handler 后直接发 Request。只测只读与质检，不碰推送。
+ * 拿到真实 handler 后直接发 Request。
  *
  *   node tools/test-host.mjs
+ *
+ * 不测推送（会真的往草稿箱塞文章），也不测 AI 模块的成功分支
+ * （假 ctx 没有 llm 服务，只验证它给出正确的 409）。
  */
 import { apply } from '../host.js';
 
@@ -24,9 +27,11 @@ const ctx = {
 };
 
 apply(ctx);
-console.log('routes:', [...routes.keys()].join(', '));
+console.log('routes:', [...routes.keys()].map((p) => p.replace('/api/gzh-pipeline.', '')).join(', '));
 
-async function hit(path, { method = 'GET', body } = {}) {
+async function hit(suffix, { method = 'GET', body } = {}) {
+  const name = suffix.split('?')[0];
+  const path = '/api/gzh-pipeline.' + name;
   const options = routes.get(path);
   if (!options) throw new Error('no route ' + path);
   const init = { method };
@@ -34,22 +39,21 @@ async function hit(path, { method = 'GET', body } = {}) {
     init.headers = { 'Content-Type': 'application/json' };
     init.body = JSON.stringify(body);
   }
-  const response = await options.fetch(new Request('http://localhost' + path, init));
-  const text = await response.text();
-  let data;
-  try {
-    data = JSON.parse(text);
-  } catch {
-    data = text;
-  }
+  const response = await options.fetch(new Request('http://localhost/api/gzh-pipeline.' + suffix, init));
+  const type = response.headers.get('content-type') || '';
+  const data = type.includes('json') ? await response.json() : { bytes: (await response.arrayBuffer()).byteLength, type };
   return { status: response.status, data };
 }
 
-const status = await hit('/api/gzh-pipeline.status');
-console.log('\n=== status', status.status, '===');
-console.log(JSON.stringify(status.data, null, 2));
+function show(title, result) {
+  console.log(`\n=== ${title} => ${result.status} ===`);
+  const text = JSON.stringify(result.data);
+  console.log(text.length > 1200 ? text.slice(0, 1200) + ' …' : text);
+}
 
-const saved = await hit('/api/gzh-pipeline.config', {
+show('status', await hit('status'));
+
+show('config POST', await hit('config', {
   method: 'POST',
   body: {
     workDir: 'E:\\deepseek\\gzh-caotang',
@@ -60,25 +64,43 @@ const saved = await hit('/api/gzh-pipeline.config', {
     profile: 'tool_review',
     author: '沐涵创作日记',
   },
-});
-console.log('\n=== config POST', saved.status, '===');
-console.log(JSON.stringify(saved.data, null, 2));
+}));
 
-const inspect = await hit('/api/gzh-pipeline.inspect', { method: 'POST', body: { html: 'article.html' } });
-console.log('\n=== inspect', inspect.status, '===');
-console.log(JSON.stringify(inspect.data, null, 2));
+show('projects', await hit('projects'));
 
-const report = await hit('/api/gzh-pipeline.validate', {
+show('session GET', await hit('session'));
+
+show('render preview', await hit('render', {
+  method: 'POST',
+  body: {
+    preview: true,
+    skin: 'native',
+    series: true,
+    summary: ['段落短，读着快', '图片走真机截图'],
+    theme: { font_size: '15px', line_height: '1.7' },
+    markdown: '## 小标题\n\n一段正文。**加粗**也算。\n\n- 列表一\n- 列表二\n\n![工作台](ui-workbench-home.png)\n\n> 引用。\n\n| 项 | 值 |\n| --- | --- |\n| 字号 | 15 |',
+  },
+}));
+
+show('render 写盘', await hit('render', {
+  method: 'POST',
+  body: {
+    out: 'render-smoke.html',
+    markdown: '## 写盘测试\n\n确认文件真的落到了工作目录。',
+  },
+}));
+
+show('asset 取图', await hit('asset?name=ui-workbench-home.png'));
+
+show('asset 越权样例', await hit('asset?name=..%2F..%2Fconfig.json'));
+
+show('validate', await hit('validate', {
   method: 'POST',
   body: { html: 'article.html', title: '做自媒体这一个工具就够了！30个功能，不注册不收费', profile: 'tool_review' },
-});
-console.log('\n=== validate', report.status, '===');
-console.log('ok:', report.data.ok, 'code:', report.data.code, 'timedOut:', report.data.timedOut);
-console.log('summary:', report.data.report?.passed, '/', report.data.report?.warningCount, '/', report.data.report?.failCount);
-for (const row of report.data.report?.checks || []) {
-  console.log(`  [${row.status.padEnd(4)}] ${row.label.padEnd(8)} ${row.detail}`);
-}
+}));
 
-const bad = await hit('/api/gzh-pipeline.validate', { method: 'POST', body: { html: 'nope.html' } });
-console.log('\n=== validate 缺失文件 => 期望 409 ===');
-console.log(bad.status, JSON.stringify(bad.data));
+show('validate 缺文件', await hit('validate', { method: 'POST', body: { html: 'nope.html' } }));
+
+show('topics 无模型', await hit('topics', { method: 'POST', body: { direction: '测试', count: 3 } }));
+
+show('outline 无模型', await hit('outline', { method: 'POST', body: { topic: '测试' } }));

@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "WeChat article pipeline",
-    "description": "Runs gzh-article-pipeline inside DSH: environment checks, nine quality checks, and one-click push to the WeChat draft box. Everything runs through local Python scripts; drafts never leave your machine.",
+    "title": "WeChat writing workbench",
+    "description": "A workbench for the WeChat article pipeline: topics, outline, drafting, layout, illustrations, quality checks, and draft-box push across ten modules. The skill is the backend; the panel carries artifacts between steps.",
     "detail": "docs/DETAIL.md"
   }
 }

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "公众号流水线",
-    "description": "在 DSH 里跑 gzh-article-pipeline：环境体检、九项质检、一键推送微信草稿箱。所有处理调用本机 Python 脚本，稿件不经过第三方。",
+    "description": "公众号写作工作台：选题、大纲、写作、排版、配图、质检、推送，一条链路十个模块。skill 是后端，面板负责把中间产物串起来。",
     "detail": "docs/DETAIL.md"
   }
 }
