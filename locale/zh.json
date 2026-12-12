@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "公众号流水线",
+    "description": "在 DSH 里跑 gzh-article-pipeline：环境体检、九项质检、一键推送微信草稿箱。所有处理调用本机 Python 脚本，稿件不经过第三方。",
+    "detail": "docs/DETAIL.md"
+  }
+}
