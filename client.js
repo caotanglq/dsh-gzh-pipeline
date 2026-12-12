@@ -332,10 +332,12 @@ border-bottom:1px solid var(--line);cursor:pointer}
       const mdCjk = (md.match(/[\u4e00-\u9fff]/g) || []).length;
       const theme = session.theme || {};
 
+      // 只改本地状态，失焦时才落盘：避免每敲一个字符发一次请求
       const setTheme = (key) => (event) => {
         const value = event.target.value;
-        patchSession({ theme: { ...theme, [key]: value } });
+        setSession((prev) => ({ ...prev, theme: { ...(prev.theme || {}), [key]: value } }));
       };
+      const persistTheme = () => patchSession({ theme: session.theme || {} });
 
       function renderModule() {
         if (nav === 'overview') {
@@ -483,13 +485,13 @@ border-bottom:1px solid var(--line);cursor:pointer}
                       h('option', { value: 'editorial' }, '内刊编辑'))),
                   h('div', { style: { width: '90px' } },
                     h('span', { className: 'lbl' }, '字号'),
-                    h('input', { value: theme.font_size || '15px', onChange: setTheme('font_size') })),
+                    h('input', { value: theme.font_size || '15px', onChange: setTheme('font_size'), onBlur: persistTheme })),
                   h('div', { style: { width: '80px' } },
                     h('span', { className: 'lbl' }, '行距'),
-                    h('input', { value: theme.line_height || '1.6', onChange: setTheme('line_height') })),
+                    h('input', { value: theme.line_height || '1.6', onChange: setTheme('line_height'), onBlur: persistTheme })),
                   h('div', { style: { width: '90px' } },
                     h('span', { className: 'lbl' }, '字距'),
-                    h('input', { value: theme.letter_spacing || '0.8px', onChange: setTheme('letter_spacing') })),
+                    h('input', { value: theme.letter_spacing || '0.8px', onChange: setTheme('letter_spacing'), onBlur: persistTheme })),
                   h('div', { style: { width: '100px' } },
                     h('span', { className: 'lbl' }, '对齐'),
                     h('select', { value: theme.text_align || 'left', onChange: setTheme('text_align') },
